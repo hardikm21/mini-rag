@@ -25,7 +25,7 @@ import httpx
 
 HERE = Path(__file__).parent
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000").rstrip("/")
-# Pause between questions so the free-tier LLM token-per-minute limit is not hit.
+# pause between questions for the free-tier LLM rate limit
 PAUSE_S = float(sys.argv[2]) if len(sys.argv) > 2 else 25
 
 

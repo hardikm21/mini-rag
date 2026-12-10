@@ -218,7 +218,7 @@ Server: `https://mini-rag-pied.vercel.app` · document chunks: 2
 - **PDFs:** text-based PDFs only. Scanned PDFs would need an OCR step (e.g. Docling or Tesseract) before chunking; the extracted text would feed straight into the existing chunker.
 - **Next steps:** hybrid search (BM25 + vectors), streaming answers, a query cache, Ragas metrics (faithfulness, context precision), and LangSmith or OpenTelemetry tracing.
 
-## Project structure
+## Project Structure
 
 ```
 app/
@@ -244,4 +244,4 @@ Dockerfile, render.yaml   container / Render alternative
 
 ## Attribution
 
-Written from scratch for this assessment. Uses the official REST APIs of Google Gemini, Cohere and Groq, and the official `pinecone` Python SDK. No templates were used.
+Uses the REST APIs of Google Gemini, Cohere and Groq, the official `pinecone` Python SDK, FastAPI, tiktoken and pypdf. The two sample documents in `eval/` are fictional and were written for testing.

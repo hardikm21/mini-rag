@@ -1,4 +1,4 @@
-"""Grounded answer generation with inline [n] citations (Groq, OpenAI-compatible API)."""
+"""Grounded answers with [n] citations via Groq (OpenAI-compatible API)."""
 from __future__ import annotations
 
 import logging
@@ -28,12 +28,11 @@ Example: "Employees get 18 days of annual leave [1]. Unused days can be carried 
 """
 
 _CITE_RE = re.compile(r"\[(\d+)\]")
-# Other citation styles models sometimes emit, e.g. 【1†L31-L33】, 【2】, [1†source], [1, 2]
+# other styles models emit: 【1†L31-L33】, 【2】, [1, 2]
 _ALT_CITE_RE = re.compile(r"[【\[]\s*(\d+(?:\s*,\s*\d+)*)\s*(?:†[^】\]]*)?[】\]]")
 
 
 def normalise_citations(text: str) -> str:
-    """Rewrite any bracketed citation variant into the canonical [n][m] form."""
     def repl(m: re.Match) -> str:
         nums = [n.strip() for n in m.group(1).split(",")]
         return "".join(f"[{n}]" for n in nums)
@@ -61,7 +60,6 @@ def _payload(query: str, passages: list[dict]) -> dict:
         ],
     }
     if "gpt-oss" in config.LLM_MODEL:
-        # Grounded Q&A needs little reasoning: low effort is faster and uses fewer tokens.
         payload["reasoning_effort"] = config.LLM_REASONING_EFFORT
     return payload
 
@@ -84,7 +82,7 @@ def answer(query: str, passages: list[dict]) -> dict:
     payload = _payload(query, passages)
     resp = _post(payload)
     if resp.status_code == 429:
-        # Free tier: tokens-per-minute limit. Wait as long as Groq asks (capped) and retry once.
+        # per-minute token limit: wait once if the delay is short
         try:
             wait = float(resp.headers.get("retry-after", "10"))
         except ValueError:
@@ -99,7 +97,6 @@ def answer(query: str, passages: list[dict]) -> dict:
         raise ServiceError("Groq LLM", f"HTTP {resp.status_code}: {resp.text[:300]}")
 
     data = resp.json()
-    # gpt-oss returns its reasoning in a separate field; only the content is the answer.
     text = normalise_citations((data["choices"][0]["message"].get("content") or "").strip())
     usage = data.get("usage", {})
     if not text and data["choices"][0].get("finish_reason") == "length":
@@ -107,7 +104,7 @@ def answer(query: str, passages: list[dict]) -> dict:
     no_answer = text.startswith(NO_ANSWER_TOKEN) or not text
 
     cited = sorted({int(n) for n in _CITE_RE.findall(text) if 1 <= int(n) <= len(passages)})
-    # Strip citation numbers that point at passages that do not exist.
+    # drop citations to passages that don't exist
     text = _CITE_RE.sub(lambda m: m.group(0) if 1 <= int(m.group(1)) <= len(passages) else "", text)
 
     return {

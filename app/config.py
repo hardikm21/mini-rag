@@ -1,4 +1,4 @@
-"""Central configuration. Every value can be overridden with an environment variable."""
+"""Settings, all overridable via environment variables."""
 import os
 
 from dotenv import load_dotenv
@@ -14,53 +14,47 @@ def _float(name: str, default: float) -> float:
     return float(os.getenv(name, default))
 
 
-# --- API keys (server-side only, never sent to the browser) ---
+# API keys (server-side only)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY", "")
 COHERE_API_KEY = os.getenv("COHERE_API_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 
-# --- Embeddings ---
 EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-001")
-EMBED_DIM = _int("EMBED_DIM", 768)  # Matryoshka-truncated; vectors are re-normalised
+EMBED_DIM = _int("EMBED_DIM", 768)
 EMBED_BATCH = _int("EMBED_BATCH", 100)
-# Gemini free tier allows ~30k embedding tokens/minute; stay under it and pace larger docs.
+# Gemini free tier is ~30k tokens/min
 EMBED_TPM_BUDGET = _int("EMBED_TPM_BUDGET", 25_000)
 
-# --- Vector DB (Pinecone serverless; the index is created automatically on first use) ---
 PINECONE_INDEX = os.getenv("PINECONE_INDEX", "mini-rag-chunks")
 PINECONE_NAMESPACE = os.getenv("PINECONE_NAMESPACE", "default")
 PINECONE_CLOUD = os.getenv("PINECONE_CLOUD", "aws")
-PINECONE_REGION = os.getenv("PINECONE_REGION", "us-east-1")  # free Starter plan region
+PINECONE_REGION = os.getenv("PINECONE_REGION", "us-east-1")
 
-# --- Chunking (tokens, cl100k_base tokenizer) ---
+# chunk sizes are in tokens (cl100k_base)
 CHUNK_SIZE = _int("CHUNK_SIZE", 1000)
-CHUNK_OVERLAP = _int("CHUNK_OVERLAP", 120)  # 12% overlap
+CHUNK_OVERLAP = _int("CHUNK_OVERLAP", 120)
 
-# --- Retrieval / reranking ---
-RETRIEVE_K = _int("RETRIEVE_K", 20)          # candidates pulled from Pinecone
-MMR_K = _int("MMR_K", 8)                     # kept after MMR diversification
-MMR_LAMBDA = _float("MMR_LAMBDA", 0.6)       # 1.0 = pure relevance, 0.0 = pure diversity
+RETRIEVE_K = _int("RETRIEVE_K", 20)
+MMR_K = _int("MMR_K", 8)
+MMR_LAMBDA = _float("MMR_LAMBDA", 0.6)  # 1 = relevance only, 0 = diversity only
 RERANK_MODEL = os.getenv("RERANK_MODEL", "rerank-v3.5")
-RERANK_TOP_N = _int("RERANK_TOP_N", 4)       # passages given to the LLM
-MIN_RERANK_SCORE = _float("MIN_RERANK_SCORE", 0.10)  # below this -> "no answer", LLM is skipped
+RERANK_TOP_N = _int("RERANK_TOP_N", 4)
+MIN_RERANK_SCORE = _float("MIN_RERANK_SCORE", 0.10)  # skip the LLM below this
 
-# --- LLM ---
 LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
-# gpt-oss is a reasoning model: its hidden reasoning counts toward this limit, so keep headroom.
+# gpt-oss reasoning tokens count toward this
 LLM_MAX_TOKENS = _int("LLM_MAX_TOKENS", 2000)
-LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "low")  # low | medium | high (gpt-oss only)
+LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "low")
 LLM_TEMPERATURE = _float("LLM_TEMPERATURE", 0.1)
 
-# --- Rough cost estimates in USD (list prices, only used for the UI estimate) ---
+# rough list prices (USD), only for the cost estimate in the UI
 PRICE_EMBED_PER_M = _float("PRICE_EMBED_PER_M", 0.15)
 PRICE_LLM_IN_PER_M = _float("PRICE_LLM_IN_PER_M", 0.15)
 PRICE_LLM_OUT_PER_M = _float("PRICE_LLM_OUT_PER_M", 0.60)
 PRICE_RERANK_PER_1K = _float("PRICE_RERANK_PER_1K", 2.00)  # per 1k searches
 
-# --- Limits ---
 MAX_TEXT_CHARS = _int("MAX_TEXT_CHARS", 150_000)
-# Largest document accepted (tokens after text extraction). ~30k tokens embeds in about a minute on the free tier.
 MAX_DOC_TOKENS = _int("MAX_DOC_TOKENS", 30_000)
 MAX_UPLOAD_BYTES = _int("MAX_UPLOAD_BYTES", 2_000_000)
 
@@ -76,7 +70,6 @@ def missing_keys() -> list[str]:
 
 
 def public_settings() -> dict:
-    """Settings that are safe to show in the UI / health endpoint."""
     return {
         "embed_model": EMBED_MODEL,
         "embed_dim": EMBED_DIM,

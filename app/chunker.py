@@ -1,10 +1,4 @@
-"""Token-based sliding-window chunker with overlap and citation metadata.
-
-Strategy: encode the whole document with the cl100k_base tokenizer, then take
-windows of CHUNK_SIZE tokens that step forward by (CHUNK_SIZE - CHUNK_OVERLAP).
-Each chunk records its position (index, token range, character offset) and the
-nearest heading above it, so answers can cite "title / section / position".
-"""
+"""Sliding-window token chunker. Each chunk keeps its position and nearest heading for citations."""
 from __future__ import annotations
 
 import bisect
@@ -18,7 +12,7 @@ try:
     import tiktoken
 
     _ENC = tiktoken.get_encoding("cl100k_base")
-except Exception:  # offline or tokenizer download failed -> word fallback
+except Exception:  # e.g. tokenizer download failed
     _ENC = None
     log.warning("tiktoken unavailable, falling back to whitespace tokens")
 
@@ -49,11 +43,7 @@ class Chunk:
 
 
 def _find_headings(text: str) -> list[tuple[int, str]]:
-    """Return (char_offset, heading) pairs.
-
-    A heading is a Markdown heading, or a short line (<= 10 words, no closing
-    punctuation) that sits on its own between blank lines.
-    """
+    """Markdown headings, or short standalone lines between blank lines."""
     headings: list[tuple[int, str]] = []
     lines = text.splitlines(keepends=True)
     offset = 0
@@ -65,7 +55,7 @@ def _find_headings(text: str) -> list[tuple[int, str]]:
         elif stripped:
             prev_blank = i == 0 or not lines[i - 1].strip()
             next_blank = i + 1 >= len(lines) or not lines[i + 1].strip()
-            # A sentence ending in ":" that introduces a list is not a heading; short labels like "Day 1:" are.
+            # "Day 1:" is a heading, "The team uses:" is not
             ends_colon = stripped.endswith(":")
             label_ok = not ends_colon or any(ch.isdigit() for ch in stripped) or len(stripped.split()) <= 2
             if (
@@ -82,8 +72,6 @@ def _find_headings(text: str) -> list[tuple[int, str]]:
 
 
 def _section_for(headings: list[tuple[int, str]], positions: list[int], char_pos: int) -> str:
-    # Use the heading closest above the chunk start; if the chunk opens with a
-    # heading, that heading counts.
     i = bisect.bisect_right(positions, char_pos + 1) - 1
     return headings[i][1] if i >= 0 else "Introduction"
 

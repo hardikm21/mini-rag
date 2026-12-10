@@ -3,7 +3,7 @@
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = "mini-rag-docs";
 
-// ---------- session documents (kept in localStorage, wrapped in try/catch) ----------
+// documents added in this browser
 function loadDocs() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); } catch { return []; }
 }
@@ -40,7 +40,6 @@ function addDoc(result) {
   renderDocs();
 }
 
-// ---------- helpers ----------
 function setStatus(el, msg, kind = "") {
   el.textContent = msg;
   el.className = "status" + (kind ? " " + kind : "");
@@ -65,7 +64,6 @@ async function api(path, options) {
 const fmtMs = (v) => (v === undefined ? "–" : v >= 1000 ? (v / 1000).toFixed(2) + " s" : Math.round(v) + " ms");
 const fmtUsd = (v) => "$" + (v || 0).toFixed(6);
 
-// ---------- settings banner ----------
 async function loadSettings() {
   try {
     const h = await api("/api/health");
@@ -78,7 +76,6 @@ async function loadSettings() {
   }
 }
 
-// ---------- ingest ----------
 async function ingestText() {
   const status = $("ingest-status");
   const text = $("text").value.trim();
@@ -122,11 +119,9 @@ async function uploadFile(file) {
   }
 }
 
-// ---------- query ----------
 function renderAnswer(r) {
   const answer = $("answer");
   answer.className = "answer" + (r.no_answer ? " none" : "");
-  // Escape first, then turn [n] into links to the matching source card.
   answer.innerHTML = escapeHtml(r.answer).replace(/\[(\d+)\]/g, (m, n) =>
     `<a class="cite" href="#src-${n}" data-n="${n}">[${n}]</a>`);
 
@@ -197,7 +192,6 @@ async function ask(event) {
   }
 }
 
-// Highlight a source card when its citation is clicked.
 document.addEventListener("click", (e) => {
   const a = e.target.closest(".cite");
   if (!a) return;

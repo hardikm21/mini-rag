@@ -1,10 +1,4 @@
-"""Mini RAG: FastAPI app.
-
-POST /api/ingest   paste text  -> chunk -> embed -> upsert to Pinecone
-POST /api/upload   .txt/.md/.pdf file, same pipeline
-POST /api/query    embed query -> Pinecone top-k -> MMR -> Cohere rerank -> Groq answer with [n] citations
-GET  /api/health   provider status + active settings (no secrets)
-"""
+"""Mini RAG API: ingest text, then answer questions with retrieve -> MMR -> rerank -> LLM."""
 from __future__ import annotations
 
 import hashlib
@@ -35,7 +29,6 @@ app = FastAPI(title="Mini RAG", version="1.0.0")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
-# ---------- request / response models ----------
 class IngestRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=config.MAX_TEXT_CHARS)
     title: str | None = Field(None, max_length=200)
@@ -47,7 +40,6 @@ class QueryRequest(BaseModel):
     doc_ids: list[str] | None = Field(None, description="Restrict search to these documents")
 
 
-# ---------- helpers ----------
 def _ms(start: float) -> float:
     return round((time.perf_counter() - start) * 1000, 1)
 
@@ -121,7 +113,6 @@ def ingest_text(text: str, title: str | None, source: str | None) -> dict:
     }
 
 
-# ---------- routes ----------
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(STATIC_DIR / "index.html")
@@ -179,12 +170,10 @@ def query(req: QueryRequest):
     timings: dict[str, float] = {}
     q = req.query.strip()
 
-    # 1. Embed the query
     t = time.perf_counter()
     qvec = embeddings.embed([q], "RETRIEVAL_QUERY")[0]
     timings["embed_ms"] = _ms(t)
 
-    # 2. Vector search (top-k candidates)
     t = time.perf_counter()
     points = vectorstore.search(qvec, config.RETRIEVE_K, req.doc_ids or None)
     timings["retrieve_ms"] = _ms(t)
@@ -195,14 +184,12 @@ def query(req: QueryRequest):
         return {**base, "answer": NO_ANSWER_MESSAGE, "no_answer": True, "reason": "no_documents",
                 "sources": [], "timings": timings, "usage": {}, "est_cost_usd": 0.0}
 
-    # 3. MMR for diversity
     t = time.perf_counter()
     cand_vecs = np.asarray([p.vector for p in points], dtype=np.float32)
     keep = mmr(qvec, cand_vecs, config.MMR_K, config.MMR_LAMBDA)
     candidates = [points[i] for i in keep]
     timings["mmr_ms"] = _ms(t)
 
-    # 4. Rerank with a cross-encoder
     t = time.perf_counter()
     ranked = reranker.rerank(q, [p.payload["text"] for p in candidates], config.RERANK_TOP_N)
     timings["rerank_ms"] = _ms(t)
@@ -224,14 +211,13 @@ def query(req: QueryRequest):
     usage = {"query_tokens": count_tokens(q), "llm_prompt_tokens": 0, "llm_completion_tokens": 0}
     top_score = passages[0]["rerank_score"] if passages else 0.0
 
-    # 5. Guard: weak evidence -> answer "not found" without calling the LLM
+    # weak evidence: don't call the LLM at all
     if top_score < config.MIN_RERANK_SCORE:
         timings["total_ms"] = _ms(t0)
         return {**base, "answer": NO_ANSWER_MESSAGE, "no_answer": True, "reason": "low_relevance",
                 "top_rerank_score": top_score, "sources": _sources(passages, []), "timings": timings,
                 "usage": usage, "est_cost_usd": _cost(embed_tokens=usage["query_tokens"], rerank_calls=1)}
 
-    # 6. Grounded answer
     t = time.perf_counter()
     result = llm.answer(q, passages)
     timings["llm_ms"] = _ms(t)
@@ -264,7 +250,6 @@ def _sources(passages: list[dict], cited: list[int]) -> list[dict]:
     return [{"n": i, "cited": i in cited, **p} for i, p in enumerate(passages, start=1)]
 
 
-# ---------- error handling ----------
 @app.exception_handler(ServiceError)
 async def service_error_handler(_: Request, exc: ServiceError):
     log.error("provider error: %s", exc)
@@ -274,7 +259,7 @@ async def service_error_handler(_: Request, exc: ServiceError):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(_: Request, exc: RequestValidationError):
-    # Return short messages only (the default echoes the whole input back, which can be huge).
+    # default handler echoes the full input back, which can be very large
     msgs = []
     for e in exc.errors():
         field = ".".join(str(x) for x in e.get("loc", [])[1:]) or "request"
