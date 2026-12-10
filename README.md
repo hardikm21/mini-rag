@@ -112,7 +112,7 @@ All provider calls run on the server; API keys never reach the browser.
 Requires Python 3.11+.
 
 ```bash
-git clone https://github.com/<your-username>/mini-rag.git
+git clone https://github.com/hardikm21/mini-rag.git
 cd mini-rag
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
@@ -231,8 +231,15 @@ app/
   reranker.py     Cohere Rerank
   llm.py          grounded prompt, Groq call, citation parsing
   static/         frontend (HTML/CSS/JS, no build step)
-eval/             gold set, sample document, eval script
-Dockerfile, render.yaml, .env.example
+eval/
+  gold_set.json        5 Q/A pairs + 1 out-of-scope question
+  sample_doc.md        fictional library handbook used by the eval
+  demo_metro_guide.txt second fictional document for multi-document demos
+  run_eval.py          eval script (retrieval hit, answer correctness, citation check)
+  results.md           latest eval output from the live deployment
+main.py           Vercel entrypoint (re-exports app.main:app)
+Dockerfile, render.yaml   container / Render alternative
+.env.example      required and optional environment variables
 ```
 
 ## Attribution
