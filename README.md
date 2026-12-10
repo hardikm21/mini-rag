@@ -2,7 +2,7 @@
 
 A small retrieval-augmented question-answering app. Paste text or upload a file, ask a question, and get an answer grounded in your text with inline citations like `[1]` that link to the source passages.
 
-- **Live demo:** `<add your Render / HF Spaces URL>`
+- **Live demo:** `<add your Vercel URL>`
 - **Resume:** `<add your resume link>`
 - **Author:** Hardik Mittal
 
@@ -17,7 +17,7 @@ flowchart LR
     subgraph Browser
         UI[index.html + app.js<br/>paste / upload · query · answer + sources]
     end
-    subgraph Server["FastAPI (Render, Docker)"]
+    subgraph Server["FastAPI (Vercel Function)"]
         ING["/api/ingest · /api/upload"]
         QRY["/api/query"]
         CH[chunker<br/>1000 tok, 120 overlap]
@@ -101,7 +101,7 @@ flowchart LR
 | Vector DB | Pinecone (serverless) | Fully managed, free Starter plan without a card, metadata filtering; named in the role's JD |
 | Reranker | Cohere `rerank-v3.5` | Widely used cross-encoder with a free trial key |
 | LLM | Groq, `openai/gpt-oss-120b` | Free tier, very low latency, Groq's recommended replacement for the retired Llama 3.3 70B |
-| Hosting | Render (Docker) | Free tier, deploys from GitHub, env-var secrets |
+| Hosting | Vercel (Python runtime) | Free, no card, deploys from GitHub, env-var secrets, no idle sleep; Dockerfile + `render.yaml` kept for Render as an alternative |
 
 All provider calls run on the server; API keys never reach the browser.
 
@@ -135,7 +135,9 @@ Open http://localhost:8000. `GET /api/health` shows whether any keys are missing
 
 ## Deploy
 
-**Render (recommended):** push to GitHub → Render dashboard → *New → Blueprint* → select the repo (it reads `render.yaml`) → paste the 4 keys when prompted → deploy. Health check: `/api/health`.
+**Vercel (used for the live demo):** import the GitHub repo at https://vercel.com/new. Vercel detects FastAPI through the root `main.py` (which re-exports `app.main:app`) and installs `requirements.txt`. Add the 4 keys under *Environment Variables* and deploy. The app runs as a single Vercel Function, so there is no idle sleep like on other free hosts.
+
+**Render (alternative):** push to GitHub → Render dashboard → *New → Blueprint* → select the repo (it reads `render.yaml`) → paste the 4 keys when prompted → deploy. Health check: `/api/health`.
 
 **Hugging Face Spaces (alternative):** create a *Docker* Space, push this repo, add the 4 keys under *Settings → Secrets*, and add a variable `PORT=7860`. Spaces also needs this block at the very top of the Space's README:
 
@@ -181,7 +183,7 @@ Checking retrieval separately from the answer shows whether a failure came from 
 
 - **Small eval document:** the sample handbook is about 2,000 tokens, so it becomes only a few 1000-token chunks, which makes retrieval easy. A real test would need longer and multiple documents. Re-running with `CHUNK_SIZE=300` makes retrieval harder and is a useful sanity check.
 - **Why Pinecone over Qdrant:** Qdrant Cloud was the first choice (built-in MMR, open source), but its free cluster now requires a payment method on file. Pinecone's Starter plan didn't, and the vector-store layer is a single module (`app/vectorstore.py`), so switching was a one-file change.
-- **Free-tier limits shaped the input size.** Render's free instance sleeps after inactivity, so the first request after a pause can take 30–60 s. The tightest limits are per-minute tokens:
+- **Free-tier limits shaped the input size.** Vercel functions can have a short cold start after inactivity (a few seconds). The tightest limits are per-minute tokens:
 
   | Provider (free tier) | Limit that matters | How the app handles it |
   |---|---|---|
