@@ -2,9 +2,9 @@
 
 A small retrieval-augmented question-answering app. Paste text or upload a file, ask a question, and get an answer grounded in your text with inline citations like `[1]` that link to the source passages.
 
-- **Live demo:** `<add your Vercel URL>`
-- **Resume:** `<add your resume link>`
-- **Author:** Hardik Mittal
+- **Live demo:** https://mini-rag-pied.vercel.app/
+- **Resume:** https://drive.google.com/file/d/1lSAniSwbO555pHxPPDclW7TZ_nr9Wx1r/view?usp=sharing
+- **Author:** Hardik Mittal · **GitHub:** https://github.com/hardikm21/mini-rag
 
 **Pipeline:** text → token chunking → Gemini embeddings → **Pinecone (serverless)** → top-20 vector search → **MMR** (8) → **Cohere Rerank** (top 4) → **Groq gpt-oss-120b** answer with `[n]` citations.
 
@@ -175,7 +175,25 @@ python eval/run_eval.py https://<your-app>.onrender.com
 
 Checking retrieval separately from the answer shows whether a failure came from search or from generation.
 
-**Results:** _run the script after deploying and paste the summary from `eval/results.md` here._
+**Results** (run against the live Vercel deployment, 10 Dec 2026; full output in `eval/results.md`):
+
+Server: `https://mini-rag-pied.vercel.app` · document chunks: 2
+
+| # | Question | Retrieval hit | Answer correct | Citation ok | Top rerank | Latency |
+|---|---|---|---|---|---|---|
+| 1 | How many items can a standard member borrow at once, and for how long are books loaned? | ✅ | ✅ | ✅ | 0.821 | 1178 ms |
+| 2 | What is the late fee for a board game and is there a maximum? | ✅ | ✅ | ✅ | 0.738 | 1048 ms |
+| 3 | When does the library open on Sundays? | ✅ | ✅ | ✅ | 0.607 | 1133 ms |
+| 4 | Who is allowed to use the laser cutter? | ✅ | ✅ | ✅ | 0.492 | 1811 ms |
+| 5 | How much does it cost a business to book a meeting room, and how far ahead can rooms be booked? | ✅ | ✅ | ✅ | 0.660 | 1829 ms |
+| 6 | What is the library's annual budget? | n/a | ✅ | n/a | 0.231 | 729 ms |
+
+- **Retrieval recall@top-n:** 100% (evidence passage reached the LLM)
+- **Citation accuracy:** 100% (a cited passage contains the evidence)
+- **Answer success rate:** 100% (6/6, incl. 1 out-of-scope question)
+- **Average latency:** 1288 ms
+
+**Notes on precision/recall:** with top-4 passages per question, retrieval recall was 100%. Precision is lower by design: of the 4 passages sent to the LLM, usually only 1 holds the evidence, and the citation check confirms the model cited that one. For Q6 the top rerank score (0.231) passed the 0.10 threshold, so the LLM was called and declined via the grounding rule. Both no-answer layers (score threshold and prompt rule) are therefore exercised. Caveat: the sample document is only 2 chunks at 1000 tokens, so this is a smoke test of the pipeline, not a benchmark; a harder test would use several longer documents or smaller chunks.
 
 ---
 
