@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini RAG</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Mini RAG</h1>
+    <p class="sub">Paste text or upload a file, then ask questions. Answers cite the passages they come from.</p>
+    <p class="pipeline" id="pipeline">Loading settings…</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="add-h">
+      <h2 id="add-h">1. Add a document</h2>
+      <label for="title">Title</label>
+      <input id="title" type="text" maxlength="200" placeholder="e.g. Company leave policy">
+
+      <label for="text">Text</label>
+      <textarea id="text" rows="12" placeholder="Paste text here…"></textarea>
+
+      <div class="row">
+        <button id="ingest-btn" type="button">Add text</button>
+        <span class="or">or</span>
+        <label class="file-btn">
+          <input id="file" type="file" accept=".txt,.md,.pdf">
+          Upload .txt / .md / .pdf
+        </label>
+      </div>
+      <p id="ingest-status" class="status" role="status"></p>
+
+      <h3>Documents this session</h3>
+      <ul id="doc-list" class="doc-list"><li class="muted">None yet.</li></ul>
+      <label class="check"><input id="scope" type="checkbox" checked> Search only these documents</label>
+    </section>
+
+    <section class="panel" aria-labelledby="ask-h">
+      <h2 id="ask-h">2. Ask a question</h2>
+      <form id="query-form">
+        <label for="query" class="sr-only">Question</label>
+        <div class="row">
+          <input id="query" type="text" maxlength="2000" placeholder="Ask something about your documents…" autocomplete="off">
+          <button id="ask-btn" type="submit">Ask</button>
+        </div>
+      </form>
+
+      <div id="answer-box" class="answer-box" hidden>
+        <h3>Answer</h3>
+        <div id="answer" class="answer"></div>
+        <div id="metrics" class="metrics"></div>
+        <h3>Sources</h3>
+        <ol id="sources" class="sources"></ol>
+      </div>
+      <p id="query-status" class="status" role="status"></p>
+    </section>
+  </main>
+
+  <footer>Gemini embeddings · Pinecone · MMR · Cohere Rerank · Groq gpt-oss-120b</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

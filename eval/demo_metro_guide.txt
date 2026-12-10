@@ -1,0 +1,119 @@
+# VARUNPUR SKYRAIL METRO – PASSENGER GUIDE
+
+This is a fictional document written for testing the Mini RAG app. Varunpur and SkyRail do not exist.
+
+Guide Version: 3.0
+Effective From: November 1, 2026
+Issued By: Varunpur Metro Rail Corporation (VMRC)
+
+## 1. About SkyRail
+
+SkyRail is the metro rail system of the fictional city of Varunpur. The first line opened on August 15, 2019.
+
+The network has three lines and 52 stations:
+- Blue Line: 22 stations, from Riverside to Airport Terminal 2. Length 28 km.
+- Green Line: 18 stations, from Old Fort to Tech Park East. Length 21 km.
+- Orange Line: 12 stations, from Central Bazaar to University Gate. Length 14 km.
+
+The three lines meet at Central Junction, the only station where passengers can change between all three lines.
+
+SkyRail carries about 6.2 lakh passengers on an average weekday. The busiest station is Central Junction, followed by Tech Park East.
+
+## 2. Operating Hours
+
+Trains run from 5:30 AM to 11:30 PM on weekdays and Saturdays.
+
+On Sundays and public holidays, trains run from 7:00 AM to 10:30 PM.
+
+During peak hours (8:00 AM to 11:00 AM and 5:00 PM to 8:00 PM on weekdays), trains arrive every 4 minutes. At other times they arrive every 8 minutes.
+
+The last train from Airport Terminal 2 departs at 11:15 PM every day, so that late-arriving flight passengers can reach the city.
+
+## 3. Fares
+
+Fares are based on distance travelled:
+- Up to 3 km: INR 15
+- 3 to 8 km: INR 25
+- 8 to 15 km: INR 35
+- 15 to 25 km: INR 45
+- Above 25 km: INR 55
+
+The maximum single-journey fare is INR 55.
+
+A journey to or from Airport Terminal 2 has an additional airport surcharge of INR 20.
+
+Passengers using the SkyCard smart card receive a 10% discount on every journey. On Sundays, the SkyCard discount increases to 20%.
+
+Children below 90 cm in height travel free when accompanied by an adult. Senior citizens aged 65 and above receive a 30% concession with a Senior SkyCard.
+
+## 4. SkyCard and Tickets
+
+The SkyCard costs INR 150, which includes a refundable deposit of INR 50 and an initial balance of INR 100.
+
+The minimum recharge amount is INR 100 and the maximum card balance is INR 3,000.
+
+A SkyCard with less than INR 30 balance cannot be used to enter the station.
+
+Single-journey QR tickets can be bought from ticket machines or the SkyRail app. A QR ticket is valid for 60 minutes after purchase.
+
+Passengers who stay inside the paid area for more than 3 hours are charged a penalty of INR 50.
+
+A lost SkyCard can be blocked through the app. The remaining balance is moved to a new card within 3 working days, but the INR 50 deposit is not returned.
+
+## 5. Luggage and Safety Rules
+
+Each passenger may carry one bag of up to 15 kg and no larger than 60 cm x 45 cm x 25 cm.
+
+Passengers travelling to or from Airport Terminal 2 may carry up to two bags with a total weight of 32 kg.
+
+Bicycles are allowed only on Sundays, only in the last coach, and only folding bicycles.
+
+The following items are not allowed: gas cylinders, fireworks, flammable liquids, sharp tools longer than 15 cm, and live animals except certified guide dogs.
+
+Eating is not allowed inside trains. Drinking water from a closed bottle is allowed.
+
+The fine for travelling on the roof, pulling the emergency alarm without reason, or entering the track area is INR 5,000.
+
+## 6. Women and Accessibility
+
+The first coach of every train is reserved for women at all times.
+
+Every station has lifts, tactile paths for visually impaired passengers, and at least one accessible toilet.
+
+Wheelchair spaces are available in the second and fifth coaches.
+
+Passengers who need assistance can book a free station helper through the SkyRail app at least 30 minutes before travel.
+
+## 7. Parking and Feeder Services
+
+Park-and-ride facilities are available at 14 stations.
+
+Two-wheeler parking costs INR 10 for the first 6 hours and INR 25 for a full day. Car parking costs INR 30 for the first 6 hours and INR 60 for a full day.
+
+SkyCard holders receive free two-wheeler parking for the first 2 hours.
+
+Electric feeder buses connect 20 stations to nearby residential areas. The feeder bus fare is a flat INR 10, and the first ride within 30 minutes of leaving a station is free for SkyCard holders.
+
+## 8. Lost and Found
+
+Items found on trains or stations are kept at the station where they were handed in for 24 hours.
+
+After 24 hours, items are moved to the central Lost and Found office at Central Junction, open from 9 AM to 6 PM, Monday to Saturday.
+
+Unclaimed items are kept for 30 days and then donated or disposed of.
+
+Passengers must show a government photo ID to collect an item.
+
+## 9. Future Expansion
+
+The Purple Line, from Lake View to Industrial Area, is under construction. It will have 15 stations and is expected to open in March 2028.
+
+The Blue Line extension from Airport Terminal 2 to Airport Terminal 3 will add 2 stations and is planned for December 2027.
+
+After both projects, the SkyRail network will have 69 stations.
+
+## 10. Contact
+
+Helpline: 1800-000-1234 (toll free), available 24 hours a day.
+
+Complaints can also be filed in the SkyRail app. VMRC aims to resolve complaints within 7 working days.

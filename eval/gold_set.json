@@ -1,0 +1,45 @@
+[
+  {
+    "id": 1,
+    "question": "How many items can a standard member borrow at once, and for how long are books loaned?",
+    "expected_answer": "Up to eight items; books are loaned for 21 days.",
+    "must_contain": ["eight|8", "21"],
+    "evidence": "Standard members can borrow up to eight items at a time"
+  },
+  {
+    "id": 2,
+    "question": "What is the late fee for a board game and is there a maximum?",
+    "expected_answer": "5 rupees per item per day, capped at 100 rupees per item.",
+    "must_contain": ["5", "100"],
+    "evidence": "The late fee for board games and DVDs is 5 rupees per item per day"
+  },
+  {
+    "id": 3,
+    "question": "When does the library open on Sundays?",
+    "expected_answer": "Normally closed; open 12 noon to 6 p.m. on Sundays during the four weeks before the regional school exams.",
+    "must_contain": ["closed", "12|noon", "6"],
+    "evidence": "The library is closed on Sundays, except during the four weeks before"
+  },
+  {
+    "id": 4,
+    "question": "Who is allowed to use the laser cutter?",
+    "expected_answer": "Members aged 16 or over who have done the safety induction, only when a trained staff member is present.",
+    "must_contain": ["sixteen|16", "staff"],
+    "evidence": "The laser cutter can only be used by members aged sixteen or over"
+  },
+  {
+    "id": 5,
+    "question": "How much does it cost a business to book a meeting room, and how far ahead can rooms be booked?",
+    "expected_answer": "400 rupees per hour; up to sixty days in advance.",
+    "must_contain": ["400", "sixty|60"],
+    "evidence": "Businesses can book them for 400 rupees per hour"
+  },
+  {
+    "id": 6,
+    "question": "What is the library's annual budget?",
+    "expected_answer": "NO_ANSWER (not in the document)",
+    "expect_no_answer": true,
+    "must_contain": [],
+    "evidence": null
+  }
+]
